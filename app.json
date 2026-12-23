@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Riffly",
+    "slug": "riffly",
+    "scheme": "riffly",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "plugins": ["expo-router", "expo-audio"],
+    "experiments": { "typedRoutes": true },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.riffly.music" },
+    "android": { "package": "com.riffly.music" },
+    "web": { "bundler": "metro" }
+  }
+}
