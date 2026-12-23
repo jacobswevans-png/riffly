@@ -75,3 +75,11 @@ create policy riffly_music_delete_own on storage.objects for delete to authentic
 
 -- Do not grant clients the ability to mark tracks as rights-cleared or publish them.
 -- Admin approval must happen through a trusted private operator workflow after documentary review.
+
+-- Protect the privileged is_admin flag: users may edit their own public profile fields only.
+drop policy if exists "Users manage own profile" on public.profiles;
+drop policy if exists profile_update_self on public.profiles;
+create policy profile_update_self on public.profiles
+for update to authenticated
+using(auth.uid()=id)
+with check(auth.uid()=id and is_admin=false);
