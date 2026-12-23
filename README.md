@@ -1,20 +1,13 @@
 # Riffly
 
-**YOUR SOUND. YOUR WORLD.**
+Your sound. Your world.
 
-Riffly is a cross-platform music discovery and listening app foundation built with Expo, React Native and Expo Router.
+Riffly is an installable responsive web music player foundation. Current features: local audio import, playback controls, search, liked tracks and playlists stored in browser metadata.
 
-## Run locally
-1. Install Node.js (LTS).
-2. Run `npm install`.
-3. Copy `.env.example` to `.env` and add your Supabase project URL and anon key.
-4. Run `npx expo start`.
+## Hosting
+Serve this repository root as a static website over HTTPS (GitHub Pages or another static host). The service worker requires HTTPS or localhost.
 
-## Important
-This starter does not include licences to stream commercial music catalogues. Only stream music you own or are authorised to distribute. Spotify's API does not grant rights to play Spotify's full catalogue inside Riffly.
+## Important limitations
+This starter does not upload audio to cloud storage, provide a licensed catalogue, or offer production accounts or paid subscriptions. Local audio file bytes are session-bound in this first version. Spotify API access does not grant rights to rebroadcast Spotify music. Cloud sync, licensed catalogue ingestion, recommendations, billing, moderation and native store packaging are future production stages.
 
-## Current scope
-- Home, search, library and account tabs
-- Basic player interface
-- Supabase client configuration placeholder
-- Responsive Expo web/iOS/Android foundation
+Never commit API keys, Supabase service-role keys, or payment secrets.
