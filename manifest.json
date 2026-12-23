@@ -1,1 +1,11 @@
-{"name":"Riffly — Your sound. Your world.","short_name":"Riffly","start_url":"/","display":"standalone","background_color":"#101014","theme_color":"#101014","description":"Your personal music library and player.","icons":[]}
+{
+  "name": "Riffly — Your sound. Your world.",
+  "short_name": "Riffly",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "description": "Your personal music library and player.",
+  "icons": []
+}
