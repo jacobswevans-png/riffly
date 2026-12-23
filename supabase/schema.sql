@@ -23,3 +23,8 @@ create policy "Users manage own playlists" on public.playlists for all using (au
 create policy "Playlist tracks visible for owned or public playlists" on public.playlist_tracks for select using (exists(select 1 from public.playlists p where p.id=playlist_id and (p.is_public or p.user_id=auth.uid())));
 create policy "Users manage tracks in own playlists" on public.playlist_tracks for all using (exists(select 1 from public.playlists p where p.id=playlist_id and p.user_id=auth.uid())) with check (exists(select 1 from public.playlists p where p.id=playlist_id and p.user_id=auth.uid()));
 create policy "Users manage own saved tracks" on public.saved_tracks for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Signed-in users may submit private, unreviewed uploads only.
+drop policy if exists tracks_submit_own_pending on public.tracks;
+create policy tracks_submit_own_pending on public.tracks for insert to authenticated
+with check(uploaded_by=auth.uid() and rights_confirmed=false and published=false and (storage.foldername(audio_path))[1]=auth.uid()::text);
