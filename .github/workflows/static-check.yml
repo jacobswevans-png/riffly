@@ -1,0 +1,15 @@
+name: Riffly static checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: node --check app.js && node --check sw.js
+      - name: Check JSON files
+        run: node -e "for (const f of ['package.json','app.json','manifest.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
