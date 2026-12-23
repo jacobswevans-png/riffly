@@ -1,1 +1,5 @@
-// Public browser config only. Never put a service-role or secret key here.\nwindow.RIFFLY_CONFIG = { supabaseUrl: "", supabaseAnonKey: "" };\n
+// Public browser configuration only. Never place a service-role or secret key here.
+window.RIFFLY_CONFIG = {
+  supabaseUrl: "",
+  supabaseAnonKey: ""
+};

@@ -28,3 +28,50 @@ create policy "Users manage own saved tracks" on public.saved_tracks for all usi
 drop policy if exists tracks_submit_own_pending on public.tracks;
 create policy tracks_submit_own_pending on public.tracks for insert to authenticated
 with check(uploaded_by=auth.uid() and rights_confirmed=false and published=false and (storage.foldername(audio_path))[1]=auth.uid()::text);
+
+-- Add profile fields, ownership metadata and cloud-upload policies for the current app.
+alter table public.profiles add column if not exists is_admin boolean not null default false;
+alter table public.tracks add column if not exists uploaded_by uuid references auth.users(id) on delete set null;
+alter table public.tracks add column if not exists rights_confirmed boolean not null default false;
+alter table public.tracks add column if not exists published boolean not null default false;
+alter table public.tracks add column if not exists cover_url text;
+create index if not exists tracks_public_idx on public.tracks(published,rights_confirmed,created_at desc);
+
+-- Create profile rows for new accounts.
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+ insert into public.profiles(id,display_name) values(new.id,coalesce(new.raw_user_meta_data->>'display_name',split_part(new.email,'@',1))) on conflict(id) do nothing;
+ return new;
+end; $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
+
+alter table public.profiles enable row level security;
+alter table public.artists enable row level security;
+alter table public.albums enable row level security;
+alter table public.tracks enable row level security;
+alter table public.playlists enable row level security;
+alter table public.playlist_tracks enable row level security;
+alter table public.saved_tracks enable row level security;
+
+drop policy if exists tracks_catalog_read on public.tracks;
+create policy tracks_catalog_read on public.tracks for select using(published=true and rights_confirmed=true);
+drop policy if exists tracks_owner_read on public.tracks;
+create policy tracks_owner_read on public.tracks for select using(uploaded_by=auth.uid());
+drop policy if exists tracks_submit_own_pending on public.tracks;
+create policy tracks_submit_own_pending on public.tracks for insert to authenticated
+with check(uploaded_by=auth.uid() and rights_confirmed=false and published=false and (storage.foldername(audio_path))[1]=auth.uid()::text);
+
+-- Private storage: each account can upload/read/delete only within its own folder.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('music','music',false,52428800,array['audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/flac','audio/x-flac'])
+on conflict(id) do update set public=false,file_size_limit=52428800,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists riffly_music_insert_own on storage.objects;
+create policy riffly_music_insert_own on storage.objects for insert to authenticated with check(bucket_id='music' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists riffly_music_read_own_or_public on storage.objects;
+create policy riffly_music_read_own_or_public on storage.objects for select to authenticated using(bucket_id='music' and ((storage.foldername(name))[1]=auth.uid()::text or exists(select 1 from public.tracks t where t.audio_path=name and t.published=true and t.rights_confirmed=true)));
+drop policy if exists riffly_music_delete_own on storage.objects;
+create policy riffly_music_delete_own on storage.objects for delete to authenticated using(bucket_id='music' and (storage.foldername(name))[1]=auth.uid()::text);
+
+-- Do not grant clients the ability to mark tracks as rights-cleared or publish them.
+-- Admin approval must happen through a trusted private operator workflow after documentary review.
